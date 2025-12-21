@@ -60,11 +60,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       delay: 0,
                       child: Row(
                         children: [
-                          CircleAvatar(
+                          GlowingAvatar(
+                            imageUrl: avatar,
                             radius: 22,
-                            backgroundImage:
-                                avatar != null ? NetworkImage(avatar) : null,
-                            backgroundColor: AppColors.card,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -179,5 +177,68 @@ class _HomeScreenState extends State<HomeScreen> {
     if (hour < 12) return 'Good morning';
     if (hour < 17) return 'Good afternoon';
     return 'Good evening';
+  }
+}
+
+class GlowingAvatar extends StatefulWidget {
+  final String? imageUrl;
+  final double radius;
+
+  const GlowingAvatar({
+    super.key,
+    required this.imageUrl,
+    this.radius = 22,
+  });
+
+  @override
+  State<GlowingAvatar> createState() => _GlowingAvatarState();
+}
+
+class _GlowingAvatarState extends State<GlowingAvatar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _ctrl,
+      builder: (_, __) {
+        return Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.accentMuted
+                    .withValues(alpha: 0.25 + (_ctrl.value * 0.15)),
+                blurRadius: 16 + (_ctrl.value * 6),
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: CircleAvatar(
+            radius: widget.radius,
+            backgroundColor: AppColors.card,
+            backgroundImage:
+                widget.imageUrl != null ? NetworkImage(widget.imageUrl!) : null,
+          ),
+        );
+      },
+    );
   }
 }
